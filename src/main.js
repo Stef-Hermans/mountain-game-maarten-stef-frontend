@@ -1,0 +1,46 @@
+import * as THREE from 'three'
+
+// A three.js app needs three things: a scene (the world), a camera (the viewpoint)
+// and a renderer (draws the scene as seen by the camera onto a canvas).
+const scene = new THREE.Scene()
+scene.background = new THREE.Color(0x87ceeb)
+
+const camera = new THREE.PerspectiveCamera(
+  60, // vertical field of view in degrees
+  window.innerWidth / window.innerHeight, // aspect ratio
+  0.1, // near clipping plane
+  1000 // far clipping plane
+)
+camera.position.set(0, 1, 4)
+
+const renderer = new THREE.WebGLRenderer({ antialias: true })
+renderer.setSize(window.innerWidth, window.innerHeight)
+// Cap the pixel ratio at 2: very dense screens would render many more pixels for little visible gain.
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+document.body.appendChild(renderer.domElement)
+
+// Placeholder object to confirm the setup works; replace with the mountain later.
+const cube = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshStandardMaterial({ color: 0x8b7355 })
+)
+scene.add(cube)
+
+// MeshStandardMaterial reacts to light, so it is black without these.
+scene.add(new THREE.AmbientLight(0xffffff, 0.5))
+const sun = new THREE.DirectionalLight(0xffffff, 2)
+sun.position.set(3, 5, 2)
+scene.add(sun)
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight
+  // The projection matrix must be rebuilt after changing the aspect ratio.
+  camera.updateProjectionMatrix()
+  renderer.setSize(window.innerWidth, window.innerHeight)
+})
+
+// setAnimationLoop calls this once per frame, synced to the display refresh rate.
+renderer.setAnimationLoop(() => {
+  cube.rotation.y += 0.01
+  renderer.render(scene, camera)
+})
