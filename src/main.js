@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
 // A three.js app needs three things: a scene (the world), a camera (the viewpoint)
 // and a renderer (draws the scene as seen by the camera onto a canvas).
@@ -18,6 +19,11 @@ renderer.setSize(window.innerWidth, window.innerHeight)
 // Cap the pixel ratio at 2: very dense screens would render many more pixels for little visible gain.
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
 document.body.appendChild(renderer.domElement)
+
+// Orbit controls move the camera around a target point: drag to rotate, scroll to zoom, right-drag to pan.
+// They need the canvas to listen for mouse/touch events, so they are created after the renderer.
+const controls = new OrbitControls(camera, renderer.domElement)
+
 
 // Placeholder object to confirm the setup works; replace with the mountain later.
 const cube = new THREE.Mesh(
@@ -42,5 +48,6 @@ window.addEventListener('resize', () => {
 // setAnimationLoop calls this once per frame, synced to the display refresh rate.
 renderer.setAnimationLoop(() => {
   cube.rotation.y += 0.01
+  controls.update()
   renderer.render(scene, camera)
 })
