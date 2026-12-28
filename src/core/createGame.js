@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
 // Builds the three.js scene inside `container` and returns a function that tears it down again.
 export function createGame(container) {
@@ -20,6 +21,10 @@ export function createGame(container) {
   // Cap the pixel ratio at 2: very dense screens would render many more pixels for little visible gain.
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   container.appendChild(renderer.domElement)
+
+  // Orbit controls move the camera around a target point: drag to rotate, scroll to zoom, right-drag to pan.
+  // They need the canvas to listen for mouse/touch events, so they are created after the renderer.
+  const controls = new OrbitControls(camera, renderer.domElement)
 
   // Placeholder object to confirm the setup works; replace with the mountain later.
   const cube = new THREE.Mesh(
@@ -45,6 +50,7 @@ export function createGame(container) {
   // setAnimationLoop calls this once per frame, synced to the display refresh rate.
   renderer.setAnimationLoop(() => {
     cube.rotation.y += 0.01
+    controls.update()
     renderer.render(scene, camera)
   })
 
@@ -53,6 +59,7 @@ export function createGame(container) {
   return function dispose() {
     renderer.setAnimationLoop(null)
     window.removeEventListener('resize', onResize)
+    controls.dispose()
     // GPU memory is not garbage collected, so geometries, materials and the renderer are freed by hand.
     cube.geometry.dispose()
     cube.material.dispose()
