@@ -50,8 +50,7 @@ The user is a student learning threejs and an AI-assisted workflow. Explain what
 - merging pull requests should be done by a reviewer, not an ai agent.
 
 ## GSAP
-- Use GSAP for complex animations and scroll-driven storytelling.
-- Use ScrollTrigger where appropriate.
+- Use GSAP for complex animations.
 - Clean up GSAP animations and ScrollTriggers when components unmount.
 - Avoid multiple competing animation systems controlling the same property.
 
@@ -63,4 +62,8 @@ The user is a student learning threejs and an AI-assisted workflow. Explain what
     - objects/
     - animations/
     - config/
+    - etc...
 - use a clear and consistent naming convention for files and folders that explains their purpose.
+
+## front end stack
+- use Vue for the front-end framework.
