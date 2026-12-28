@@ -22,9 +22,11 @@
   },
   "homepage": "https://github.com/Stef-Hermans/mountain-game-maarten-stef-frontend#readme",
   "dependencies": {
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "vue": "^3.5.48"
   },
   "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
     "vite": "^8.4.1"
   }
 }
