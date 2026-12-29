@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { createStartPlatform } from '../objects/createStartPlatform.js'
+import { createStartArea } from '../environment/createStartArea.js'
 
 // Builds the three.js scene inside `container` and returns a function that tears it down again.
 export function createGame(container) {
@@ -10,31 +12,42 @@ export function createGame(container) {
   scene.background = new THREE.Color(0x87ceeb)
 
   const camera = new THREE.PerspectiveCamera(
-    60, // vertical field of view in degrees
+    45, // vertical field of view in degrees
     window.innerWidth / window.innerHeight, // aspect ratio
     0.1, // near clipping plane
     1000 // far clipping plane
   )
-  camera.position.set(22, 20, 30)
+  camera.position.set(34, 52, 82)
 
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setSize(window.innerWidth, window.innerHeight)
   // Cap the pixel ratio at 2: very dense screens would render many more pixels for little visible gain.
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  // Keeps bright colours from clipping to white, while staying close to the real colour.
+  renderer.toneMapping = THREE.NeutralToneMapping
   container.appendChild(renderer.domElement)
+
+  // An environment map gives the plastic something to reflect, which makes it look glossy.
+  const pmremGenerator = new THREE.PMREMGenerator(renderer)
+  const environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04)
+  scene.environment = environment.texture
+  scene.environmentIntensity = 0.5
+  pmremGenerator.dispose()
 
   // Orbit controls move the camera around a target point: drag to rotate, scroll to zoom, right-drag to pan.
   // They need the canvas to listen for mouse/touch events, so they are created after the renderer.
   const controls = new OrbitControls(camera, renderer.domElement)
-  controls.target.set(0, -1, 0) // look at the middle of the start platform
+  controls.target.set(0, -3, 3) // look at the middle of the start platform
 
   const startPlatform = createStartPlatform()
   scene.add(startPlatform.object)
 
-  // MeshStandardMaterial reacts to light, so it is black without these.
-  scene.add(new THREE.AmbientLight(0xffffff, 0.5))
-  const sun = new THREE.DirectionalLight(0xffffff, 2)
-  sun.position.set(3, 5, 2)
+  scene.add(createStartArea())
+
+  // Light from the sky and from below, plus one sun.
+  scene.add(new THREE.HemisphereLight(0xdcefff, 0x4a5a3a, 0.8))
+  const sun = new THREE.DirectionalLight(0xfff2dd, 2)
+  sun.position.set(30, 50, 25)
   scene.add(sun)
 
   function onResize() {
@@ -59,6 +72,8 @@ export function createGame(container) {
     controls.dispose()
     // GPU memory is not garbage collected, so geometries, materials and the renderer are freed by hand.
     startPlatform.dispose()
+    // TODO (later issue): also free the geometries and materials of the decorations.
+    environment.dispose()
     renderer.dispose()
     renderer.domElement.remove()
   }

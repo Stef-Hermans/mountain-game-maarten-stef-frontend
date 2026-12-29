@@ -4,7 +4,7 @@ import { LEGO, ALPINE_COLORS } from '../config/lego.js'
 
 // Builds a LEGO platform of `width` x `depth` studs: a grey foundation with a green baseplate on top.
 // The origin is the centre of the top surface, so `object.position.y` is the height players stand on.
-export function createStartPlatform({ width = 32, depth = 24 } = {}) {
+export function createStartPlatform({ width = 72, depth = 56 } = {}) {
   const object = new THREE.Group()
 
   // A low roughness gives the slight shine of ABS plastic.
