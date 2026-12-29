@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { createStartPlatform } from '../objects/createStartPlatform.js'
 
 // Builds the three.js scene inside `container` and returns a function that tears it down again.
 export function createGame(container) {
@@ -14,7 +15,7 @@ export function createGame(container) {
     0.1, // near clipping plane
     1000 // far clipping plane
   )
-  camera.position.set(0, 1, 4)
+  camera.position.set(22, 20, 30)
 
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setSize(window.innerWidth, window.innerHeight)
@@ -25,13 +26,10 @@ export function createGame(container) {
   // Orbit controls move the camera around a target point: drag to rotate, scroll to zoom, right-drag to pan.
   // They need the canvas to listen for mouse/touch events, so they are created after the renderer.
   const controls = new OrbitControls(camera, renderer.domElement)
+  controls.target.set(0, -1, 0) // look at the middle of the start platform
 
-  // Placeholder object to confirm the setup works; replace with the mountain later.
-  const cube = new THREE.Mesh(
-    new THREE.BoxGeometry(1, 1, 1),
-    new THREE.MeshStandardMaterial({ color: 0x8b7355 })
-  )
-  scene.add(cube)
+  const startPlatform = createStartPlatform()
+  scene.add(startPlatform.object)
 
   // MeshStandardMaterial reacts to light, so it is black without these.
   scene.add(new THREE.AmbientLight(0xffffff, 0.5))
@@ -49,7 +47,6 @@ export function createGame(container) {
 
   // setAnimationLoop calls this once per frame, synced to the display refresh rate.
   renderer.setAnimationLoop(() => {
-    cube.rotation.y += 0.01
     controls.update()
     renderer.render(scene, camera)
   })
@@ -61,8 +58,7 @@ export function createGame(container) {
     window.removeEventListener('resize', onResize)
     controls.dispose()
     // GPU memory is not garbage collected, so geometries, materials and the renderer are freed by hand.
-    cube.geometry.dispose()
-    cube.material.dispose()
+    startPlatform.dispose()
     renderer.dispose()
     renderer.domElement.remove()
   }
