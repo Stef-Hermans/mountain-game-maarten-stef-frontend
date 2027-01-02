@@ -4,6 +4,8 @@ export function disposeObject(object) {
   const resources = new Set()
   object.traverse((child) => {
     if (child.isMesh) resources.add(child.geometry).add(child.material)
+    // An InstancedMesh also holds its own list of positions on the GPU.
+    if (child.isInstancedMesh) child.dispose()
   })
   resources.forEach((resource) => resource.dispose())
 }

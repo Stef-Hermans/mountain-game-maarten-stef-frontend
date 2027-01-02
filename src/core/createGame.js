@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { createLevels } from '../environment/createLevels.js'
 import { createStartArea } from '../environment/createStartArea.js'
+import { createMountainSide } from '../environment/createMountainSide.js'
 
 // Builds the three.js scene inside `container` and returns a function that tears it down again.
 export function createGame(container) {
@@ -44,6 +45,9 @@ export function createGame(container) {
 
   scene.add(createStartArea())
 
+  const mountainSide = createMountainSide()
+  scene.add(mountainSide.object)
+
   // Light from the sky and from below, plus one sun.
   scene.add(new THREE.HemisphereLight(0xdcefff, 0x4a5a3a, 0.8))
   const sun = new THREE.DirectionalLight(0xfff2dd, 2)
@@ -72,6 +76,7 @@ export function createGame(container) {
     controls.dispose()
     // GPU memory is not garbage collected, so geometries, materials and the renderer are freed by hand.
     levels.dispose()
+    mountainSide.dispose()
     // TODO (later issue): also free the geometries and materials of the decorations.
     environment.dispose()
     renderer.dispose()
