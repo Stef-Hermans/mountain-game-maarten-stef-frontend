@@ -2,14 +2,14 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { LEGO, ALPINE_COLORS } from '../config/lego.js'
 
-// Builds a LEGO platform of `width` x `depth` studs: a grey foundation with a green baseplate on top.
+// Builds a LEGO platform of `width` x `depth` studs: a grey foundation with a baseplate (`color`) on top.
 // The origin is the centre of the top surface, so `object.position.y` is the height players stand on.
-export function createStartPlatform({ width = 72, depth = 56 } = {}) {
+export function createStartPlatform({ width = 72, depth = 56, color = ALPINE_COLORS.grass } = {}) {
   const object = new THREE.Group()
 
   // A low roughness gives the slight shine of ABS plastic.
   const rockMaterial = new THREE.MeshStandardMaterial({ color: ALPINE_COLORS.rock, roughness: 0.4 })
-  const grassMaterial = new THREE.MeshStandardMaterial({ color: ALPINE_COLORS.grass, roughness: 0.4 })
+  const grassMaterial = new THREE.MeshStandardMaterial({ color, roughness: 0.4 })
 
   // Foundation: as high as two bricks. No studs, because something is always built on top of it.
   const foundationHeight = 2 * LEGO.brickHeight

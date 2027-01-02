@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { createStartPlatform } from '../objects/createStartPlatform.js'
 import level1 from '../config/levels/level1.js'
-import level2 from '../config/levels/level2.js'
+import level2 from '../levels/level2/config.js'
+import { createLevel2Decorations } from '../levels/level2/decorations.js'
 import level3 from '../config/levels/level3.js'
 import level4 from '../config/levels/level4.js'
 import level5 from '../config/levels/level5.js'
@@ -12,18 +13,27 @@ import level5 from '../config/levels/level5.js'
 export function createLevels() {
   const object = new THREE.Group()
   const platforms = []
+  const decorations = []
 
   for (const level of [level1, level2, level3, level4, level5]) {
     // The last level has no rest platform, so filter(Boolean) drops the missing entry.
-    for (const { width, depth, position } of [level.platform, level.restPlatform].filter(Boolean)) {
-      const platform = createStartPlatform({ width, depth })
+    for (const { width, depth, position, color } of [level.platform, level.restPlatform].filter(Boolean)) {
+      const platform = createStartPlatform({ width, depth, color })
       platform.object.position.set(...position)
       object.add(platform.object)
       platforms.push(platform)
+
+      // A child of the platform, so its positions are relative to the platform and it moves along.
+      if (level === level2 && position === level.platform.position) {
+        const decoration = createLevel2Decorations()
+        platform.object.add(decoration.object)
+        decorations.push(decoration)
+      }
     }
   }
 
   function dispose() {
+    decorations.forEach((decoration) => decoration.dispose())
     platforms.forEach((platform) => platform.dispose())
   }
 

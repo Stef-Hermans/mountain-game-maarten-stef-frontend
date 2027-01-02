@@ -18,6 +18,8 @@ export const ALPINE_COLORS = {
   snow: 0xf4f4f4,
   pine: 0x237841,
   darkPine: 0x184632,
+  spruce: 0x0f3a28,
+  moss: 0x5c7a2a,
   sand: 0xe4cd9e,
   darkSand: 0xc7ab78,
   water: 0x36a5d8,
