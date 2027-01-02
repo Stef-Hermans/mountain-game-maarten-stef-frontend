@@ -18,16 +18,20 @@ export function createLevels() {
   for (const level of [level1, level2, level3, level4, level5]) {
     // The last level has no rest platform, so filter(Boolean) drops the missing entry.
     for (const { width, depth, position, color } of [level.platform, level.restPlatform].filter(Boolean)) {
-      const platform = createStartPlatform({ width, depth, color })
+      // Level 2 is part of the mountain side (see config/terraces.js), so it gets no separate
+      // platform. Its decorations hang in an empty group at the same spot.
+      const isMountain = level === level2 && position === level.platform.position
+      const platform = isMountain ? { object: new THREE.Group() } : createStartPlatform({ width, depth, color })
       platform.object.position.set(...position)
       object.add(platform.object)
-      platforms.push(platform)
 
-      // A child of the platform, so its positions are relative to the platform and it moves along.
-      if (level === level2 && position === level.platform.position) {
+      if (isMountain) {
+        // A child of the group, so its positions are relative to the level and it moves along.
         const decoration = createLevel2Decorations()
         platform.object.add(decoration.object)
         decorations.push(decoration)
+      } else {
+        platforms.push(platform)
       }
     }
   }

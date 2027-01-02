@@ -15,7 +15,9 @@ export function createGame(container) {
   const camera = new THREE.PerspectiveCamera(
     45, // vertical field of view in degrees
     window.innerWidth / window.innerHeight, // aspect ratio
-    0.1, // near clipping plane
+    // Near clipping plane. A very small value wastes depth precision close to the camera,
+    // so that surfaces far away that lie close together start to flicker (z-fighting).
+    1,
     1000 // far clipping plane
   )
   camera.position.set(330, 120, 290)

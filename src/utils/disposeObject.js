@@ -7,5 +7,8 @@ export function disposeObject(object) {
     // An InstancedMesh also holds its own list of positions on the GPU.
     if (child.isInstancedMesh) child.dispose()
   })
-  resources.forEach((resource) => resource.dispose())
+  resources.forEach((resource) => {
+    resource.map?.dispose() // a material does not free its own texture
+    resource.dispose()
+  })
 }

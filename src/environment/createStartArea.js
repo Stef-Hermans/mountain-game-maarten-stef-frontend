@@ -4,14 +4,14 @@ import { createMountainHut } from '../objects/createMountainHut.js'
 import { createLogPile } from '../objects/createLogPile.js'
 import { createCampfire } from '../objects/createCampfire.js'
 import { createPicnicTable } from '../objects/createPicnicTable.js'
-import { createPineTree } from '../objects/createPineTree.js'
+import { createOpenSpruce } from '../objects/createOpenSpruce.js'
+import { createInstances } from '../utils/createInstances.js'
 import { createBush } from '../objects/createBush.js'
 import { createFlowers } from '../objects/createFlowers.js'
 import { createFence } from '../objects/createFence.js'
 import { createSignpost } from '../objects/createSignpost.js'
 import { createInfoBoard } from '../objects/createInfoBoard.js'
 import { createLake } from '../objects/createLake.js'
-import { createPath } from '../objects/createPath.js'
 
 // Creates all decorations and puts them on the 72 x 56 start platform.
 // x runs from -36 (left) to 36 (right), z from -28 (back) to 28 (front).
@@ -48,24 +48,7 @@ export function createStartArea() {
   infoBoard.scale.set(1.3, 1.3, 1.3)
   startArea.add(infoBoard)
 
-  // Paths: createPath(width, depth), positioned by their centre
-  const hutPath = createPath(4, 8)
-  hutPath.position.set(-16, 0, 0)
-  startArea.add(hutPath)
-
-  const crossPath = createPath(22, 4)
-  crossPath.position.set(-7, 0, 6)
-  startArea.add(crossPath)
-
-  const frontPath = createPath(8, 20)
-  frontPath.position.set(0, 0, 18)
-  startArea.add(frontPath)
-
-  const routePath = createPath(8, 32) // leads to the start of the route, at the back
-  routePath.position.set(0, 0, -12)
-  startArea.add(routePath)
-
-  // Fences along both sides of the paths: [x, z, length]
+  // Fences: [x, z, length]
   for (const [x, z, length] of [[-5, 19, 18], [5, 19, 18], [-5, -16, 21], [5, -16, 21]]) {
     const fence = createFence(length)
     fence.position.set(x, 0, z)
@@ -88,12 +71,13 @@ export function createStartArea() {
     [-31, -23, 1.2], [-23, -20, 0.9], [-15, -24, 1.1], [17, -23, 0.9], [25, -18, 1.2], [31, -24, 1],
     [33, -10, 1.1], [32, 6, 0.9], [33, 14, 1.2], [28, 17, 0.8], [31, 23, 1], [22, 24, 0.9]
   ]
-  trees.forEach(([x, z, size], index) => {
-    const tree = createPineTree(index % 3 === 0 ? COLORS.darkPine : COLORS.pine)
-    tree.position.set(x, 0, z)
-    tree.scale.set(size, size, size)
-    startArea.add(tree)
-  })
+  // Every third tree is dark. The open spruce is taller than `size` 1 suggests, so it is scaled down.
+  for (const [color, isDark] of [[COLORS.darkPine, true], [COLORS.pine, false]]) {
+    const placements = trees
+      .filter((_, index) => (index % 3 === 0) === isDark)
+      .map(([x, z, size]) => new THREE.Matrix4().makeScale(size * 0.75, size * 0.75, size * 0.75).setPosition(x, 0, z))
+    startArea.add(createInstances(createOpenSpruce(color), placements))
+  }
 
   // Flowers: [x, z]
   for (const [x, z] of [[-9, 13], [-27, 2], [-18, 14], [9, -9], [8, 23], [-9, 24], [22, 9], [27, 6], [-30, 4], [-9, -26]]) {
