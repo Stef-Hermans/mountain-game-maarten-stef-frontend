@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { createStartPlatform } from '../objects/createStartPlatform.js'
+import { createLevels } from '../environment/createLevels.js'
 import { createStartArea } from '../environment/createStartArea.js'
 
 // Builds the three.js scene inside `container` and returns a function that tears it down again.
@@ -17,7 +17,7 @@ export function createGame(container) {
     0.1, // near clipping plane
     1000 // far clipping plane
   )
-  camera.position.set(34, 52, 82)
+  camera.position.set(330, 120, 290)
 
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setSize(window.innerWidth, window.innerHeight)
@@ -37,10 +37,10 @@ export function createGame(container) {
   // Orbit controls move the camera around a target point: drag to rotate, scroll to zoom, right-drag to pan.
   // They need the canvas to listen for mouse/touch events, so they are created after the renderer.
   const controls = new OrbitControls(camera, renderer.domElement)
-  controls.target.set(0, -3, 3) // look at the middle of the start platform
+  controls.target.set(0, 70, -110) // the axis of the spiral, so rotating circles around the route
 
-  const startPlatform = createStartPlatform()
-  scene.add(startPlatform.object)
+  const levels = createLevels()
+  scene.add(levels.object)
 
   scene.add(createStartArea())
 
@@ -71,7 +71,7 @@ export function createGame(container) {
     window.removeEventListener('resize', onResize)
     controls.dispose()
     // GPU memory is not garbage collected, so geometries, materials and the renderer are freed by hand.
-    startPlatform.dispose()
+    levels.dispose()
     // TODO (later issue): also free the geometries and materials of the decorations.
     environment.dispose()
     renderer.dispose()
